@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BitDock>
+    <List id="0">
+        <Mode>Center</Mode>
+        <IconSpacing>10</IconSpacing>
+        <MinimumSize>50</MinimumSize>
+        <BackgroundAero>true</BackgroundAero>
+        <RunPointOffset>10,10,10,10</RunPointOffset>
+
+        <NameStyle>border-image: url();background-color: rgba(16,20,28,185);border-top-left-radius:8px;border-top-right-radius:8px;border-bottom-left-radius:8px;border-bottom-right-radius:8px;border:1px solid rgba(255,255,255,90);color: #ffffff;</NameStyle>
+        <NameArrowU>://Background/UpArrow.png</NameArrowU>
+        <NameArrowR>://Background/RightArrow.png</NameArrowR>
+        <NameArrowD>://Background/DownArrow.png</NameArrowD>
+        <NameArrowL>://Background/LeftArrow.png</NameArrowL>
+
+        <GridMenuBackgroundStyle>border-image: url();background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(32,38,50,150), stop:0.25 rgba(16,20,28,135), stop:1 rgba(8,10,16,165));border-top-left-radius:[22]px;border-top-right-radius:[22]px;border-bottom-left-radius:[22]px;border-bottom-right-radius:[22]px;border-top:1px solid rgba(255,255,255,120);border-left:1px solid rgba(255,255,255,65);border-right:1px solid rgba(255,255,255,65);border-bottom:1px solid rgba(255,255,255,35);</GridMenuBackgroundStyle>
+        <GridMenuNameStyle>#ffffff</GridMenuNameStyle>
+        <GridMenuArrowU>://Background/UpArrow.png</GridMenuArrowU>
+        <GridMenuArrowR>://Background/RightArrow.png</GridMenuArrowR>
+        <GridMenuArrowD>://Background/DownArrow.png</GridMenuArrowD>
+        <GridMenuArrowL>://Background/LeftArrow.png</GridMenuArrowL>
+
+        <ListMenuBackgroundStyle>rgba(16, 20, 28, 155)</ListMenuBackgroundStyle>
+        <ListMenuNameStyle>#ffffff</ListMenuNameStyle>
+
+        <MarginUp>12,18,12,18</MarginUp>
+        <MarginDown>12,18,12,18</MarginDown>
+        <MarginLeft>18,12,18,12</MarginLeft>
+        <MarginRight>18,12,18,12</MarginRight>
+
+        <CenterImageSizeU>0,0</CenterImageSizeU>
+        <CenterImageSizeR>0,0</CenterImageSizeR>
+        <CenterImageSizeD>0,0</CenterImageSizeD>
+        <CenterImageSizeL>0,0</CenterImageSizeL>
+        <CenterImageU>0</CenterImageU>
+        <CenterImageR>0</CenterImageR>
+        <CenterImageD>0</CenterImageD>
+        <CenterImageL>0</CenterImageL>
+
+        <BackgroundLeftSizeU>0,0</BackgroundLeftSizeU>
+        <BackgroundMiddleSizeU>0,0</BackgroundMiddleSizeU>
+        <BackgroundRightSizeU>0,0</BackgroundRightSizeU>
+        <BackgroundLeftU>background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(255,255,255,38), stop:0.35 rgba(255,255,255,6), stop:0.75 rgba(12,16,24,22), stop:1 rgba(0,0,0,68));border-top-left-radius:[22]px;border-top-right-radius:0px;border-bottom-left-radius:[22]px;border-bottom-right-radius:0px;border-top:1px solid rgba(255,255,255,140);border-bottom:1px solid rgba(255,255,255,35);border-left:1px solid rgba(255,255,255,85);border-right:0px;</BackgroundLeftU>
+        <BackgroundMiddleU>background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(255,255,255,38), stop:0.35 rgba(255,255,255,6), stop:0.75 rgba(12,16,24,22), stop:1 rgba(0,0,0,68));border-top:1px solid rgba(255,255,255,140);border-bottom:1px solid rgba(255,255,255,35);border-left:0px;border-right:0px;</BackgroundMiddleU>
+        <BackgroundRightU>background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(255,255,255,38), stop:0.35 rgba(255,255,255,6), stop:0.75 rgba(12,16,24,22), stop:1 rgba(0,0,0,68));border-top-left-radius:0px;border-top-right-radius:[22]px;border-bottom-left-radius:0px;border-bottom-right-radius:[22]px;border-top:1px solid rgba(255,255,255,140);border-bottom:1px solid rgba(255,255,255,35);border-right:1px solid rgba(255,255,255,85);border-left:0px;</BackgroundRightU>
+
+        <BackgroundLeftSizeD>0,0</BackgroundLeftSizeD>
+        <BackgroundMiddleSizeD>0,0</BackgroundMiddleSizeD>
+        <BackgroundRightSizeD>0,0</BackgroundRightSizeD>
+        <BackgroundLeftD>background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(255,255,255,38), stop:0.35 rgba(255,255,255,6), stop:0.75 rgba(12,16,24,22), stop:1 rgba(0,0,0,68));border-top-left-radius:[22]px;border-top-right-radius:0px;border-bottom-left-radius:[22]px;border-bottom-right-radius:0px;border-top:1px solid rgba(255,255,255,140);border-bottom:1px solid rgba(255,255,255,35);border-left:1px solid rgba(255,255,255,85);border-right:0px;</BackgroundLeftD>
+        <BackgroundMiddleD>background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(255,255,255,38), stop:0.35 rgba(255,255,255,6), stop:0.75 rgba(12,16,24,22), stop:1 rgba(0,0,0,68));border-top:1px solid rgba(255,255,255,140);border-bottom:1px solid rgba(255,255,255,35);border-left:0px;border-right:0px;</BackgroundMiddleD>
+        <BackgroundRightD>background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(255,255,255,38), stop:0.35 rgba(255,255,255,6), stop:0.75 rgba(12,16,24,22), stop:1 rgba(0,0,0,68));border-top-left-radius:0px;border-top-right-radius:[22]px;border-bottom-left-radius:0px;border-bottom-right-radius:[22]px;border-top:1px solid rgba(255,255,255,140);border-bottom:1px solid rgba(255,255,255,35);border-right:1px solid rgba(255,255,255,85);border-left:0px;</BackgroundRightD>
+
+        <BackgroundLeftSizeL>0,0</BackgroundLeftSizeL>
+        <BackgroundMiddleSizeL>0,0</BackgroundMiddleSizeL>
+        <BackgroundRightSizeL>0,0</BackgroundRightSizeL>
+        <BackgroundLeftL>background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(255,255,255,38), stop:0.35 rgba(255,255,255,6), stop:0.75 rgba(12,16,24,22), stop:1 rgba(0,0,0,68));border-top-left-radius:[22]px;border-top-right-radius:[22]px;border-bottom-left-radius:0px;border-bottom-right-radius:0px;border:0px;</BackgroundLeftL>
+        <BackgroundMiddleL>background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(255,255,255,38), stop:0.35 rgba(255,255,255,6), stop:0.75 rgba(12,16,24,22), stop:1 rgba(0,0,0,68));border:0px;</BackgroundMiddleL>
+        <BackgroundRightL>background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(255,255,255,38), stop:0.35 rgba(255,255,255,6), stop:0.75 rgba(12,16,24,22), stop:1 rgba(0,0,0,68));border-top-left-radius:0px;border-top-right-radius:0px;border-bottom-left-radius:[22]px;border-bottom-right-radius:[22]px;border:0px;</BackgroundRightL>
+
+        <BackgroundLeftSizeR>0,0</BackgroundLeftSizeR>
+        <BackgroundMiddleSizeR>0,0</BackgroundMiddleSizeR>
+        <BackgroundRightSizeR>0,0</BackgroundRightSizeR>
+        <BackgroundLeftR>background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(255,255,255,38), stop:0.35 rgba(255,255,255,6), stop:0.75 rgba(12,16,24,22), stop:1 rgba(0,0,0,68));border-top-left-radius:0px;border-top-right-radius:0px;border-bottom-left-radius:[22]px;border-bottom-right-radius:[22]px;border:0px;</BackgroundLeftR>
+        <BackgroundMiddleR>background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(255,255,255,38), stop:0.35 rgba(255,255,255,6), stop:0.75 rgba(12,16,24,22), stop:1 rgba(0,0,0,68));border:0px;</BackgroundMiddleR>
+        <BackgroundRightR>background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(255,255,255,38), stop:0.35 rgba(255,255,255,6), stop:0.75 rgba(12,16,24,22), stop:1 rgba(0,0,0,68));border-top-left-radius:[22]px;border-top-right-radius:[22]px;border-bottom-left-radius:0px;border-bottom-right-radius:0px;border:0px;</BackgroundRightR>
+    </List>
+</BitDock>
