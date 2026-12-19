@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title GlassDesk - 一键打造 Windows 通透水晶玻璃极简桌面
+title GlassDesk - Windows Minimalist Crystal Glass Desktop
 
 :MENU
 cls
@@ -14,25 +14,26 @@ echo   [3] 安装 Windhawk + 配置 macOS 丝滑窗口动画 (免费开源)
 echo   [4] 一键完整还原 (恢复桌面所有文件与 BitDock 原始配置)
 echo   [0] 退出
 echo.
-set /p choice=请输入选项编号 [0-4]: 
+set "choice="
+set /p "choice=请输入选项编号 [0-4]: "
 
 if "%choice%"=="1" (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\Optimize-Desktop.ps1"
+  powershell -NoProfile -ExecutionPolicy Bypass -Command "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; & '%~dp0scripts\Optimize-Desktop.ps1'"
   pause
   goto MENU
 )
 if "%choice%"=="2" (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\Optimize-Desktop.ps1" -DryRun
+  powershell -NoProfile -ExecutionPolicy Bypass -Command "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; & '%~dp0scripts\Optimize-Desktop.ps1' -DryRun"
   pause
   goto MENU
 )
 if "%choice%"=="3" (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\Install-MacAnimations.ps1"
+  powershell -NoProfile -ExecutionPolicy Bypass -Command "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; & '%~dp0scripts\Install-MacAnimations.ps1'"
   pause
   goto MENU
 )
 if "%choice%"=="4" (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\Restore-Desktop.ps1"
+  powershell -NoProfile -ExecutionPolicy Bypass -Command "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; & '%~dp0scripts\Restore-Desktop.ps1'"
   pause
   goto MENU
 )
