@@ -64,7 +64,9 @@ public static class TaskbarRestoreHelper {
         Add-Type -TypeDefinition $abmCode
       }
       [TaskbarRestoreHelper]::SetAutoHide($false)
-      Write-Host "      已恢复 Windows 底部任务栏常驻显示。" -ForegroundColor Green
+      Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarFlashing" -Value 1 -Type DWord -ErrorAction SilentlyContinue
+      Set-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name "ForegroundFlashCount" -Value 7 -Type DWord -ErrorAction SilentlyContinue
+      Write-Host "      已恢复 Windows 底部任务栏常驻显示与消息闪烁。" -ForegroundColor Green
     } catch {}
   }
 } else {

@@ -492,9 +492,12 @@ if ($HideSystemIcons) {
 }
 
 if (-not $NoAutoHideTaskbar) {
-  Write-Host "正在开启 Windows 原生任务栏自动隐藏 + 图标居中..." -ForegroundColor Green
+  Write-Host "正在开启 Windows 原生任务栏自动隐藏、居中对齐，并关闭消息闪烁弹起..." -ForegroundColor Green
   try {
     Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarAl" -Value 1 -Type DWord -ErrorAction SilentlyContinue
+    # Disable taskbar flashing on notifications so apps won't force the hidden taskbar to pop up
+    Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarFlashing" -Value 0 -Type DWord -ErrorAction SilentlyContinue
+    Set-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name "ForegroundFlashCount" -Value 0 -Type DWord -ErrorAction SilentlyContinue
     $srKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3"
     $srVal = (Get-ItemProperty -Path $srKey -Name "Settings" -ErrorAction SilentlyContinue).Settings
     if ($srVal -and $srVal.Length -gt 8) {
