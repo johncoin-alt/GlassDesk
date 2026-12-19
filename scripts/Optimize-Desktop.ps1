@@ -21,6 +21,7 @@ param(
   [string[]]$KeepOnDesktop = @(),
   [switch]$SkipInstall,
   [switch]$HideSystemIcons,
+  [switch]$NoAutoHideTaskbar,
   [int]$DockIconSize = 72,
   [int]$DockScaleSize = 100,
   [switch]$DryRun
@@ -137,11 +138,19 @@ foreach ($p in $plan) {
   }
 }
 
+# Record original taskbar auto-hide byte for 1-click rollback
+$origTaskbarAutoHide = $false
+try {
+  $srOrig = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3" -Name "Settings" -ErrorAction SilentlyContinue).Settings
+  if ($srOrig -and $srOrig.Length -gt 8 -and $srOrig[8] -eq 0x03) { $origTaskbarAutoHide = $true }
+} catch {}
+
 $manifestObj = [PSCustomObject]@{
-  CreatedAt   = (Get-Date).ToString("o")
-  ArchiveRoot = $ArchiveRoot
-  UserDesktop = $userDesktop
-  Items       = $movedRecords
+  CreatedAt           = (Get-Date).ToString("o")
+  ArchiveRoot         = $ArchiveRoot
+  UserDesktop         = $userDesktop
+  OrigTaskbarAutoHide = $origTaskbarAutoHide
+  Items               = $movedRecords
 }
 $manifestJson = $manifestObj | ConvertTo-Json -Depth 4
 [System.IO.File]::WriteAllText($manifestPath, $manifestJson, $utf8NoBom)
@@ -479,6 +488,43 @@ if ($HideSystemIcons) {
   if (-not (Test-Path $sysReg)) { New-Item -Path $sysReg -Force | Out-Null }
   foreach ($g in @('{20D04FE0-3AEA-1069-A2D8-08002B30309D}','{645FF040-5081-101B-9F08-00AA002F954E}','{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}','{59031a47-3f72-44a7-89c5-5595fe6b30ee}','{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}')) {
     Set-ItemProperty -Path $sysReg -Name $g -Value 1 -Type DWord
+  }
+}
+
+if (-not $NoAutoHideTaskbar) {
+  Write-Host "正在开启 Windows 原生任务栏自动隐藏 + 图标居中..." -ForegroundColor Green
+  try {
+    Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarAl" -Value 1 -Type DWord -ErrorAction SilentlyContinue
+    $srKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3"
+    $srVal = (Get-ItemProperty -Path $srKey -Name "Settings" -ErrorAction SilentlyContinue).Settings
+    if ($srVal -and $srVal.Length -gt 8) {
+      $srVal[8] = 0x03
+      Set-ItemProperty -Path $srKey -Name "Settings" -Value $srVal -Type Binary
+    }
+    $abmCode = @"
+using System;
+using System.Runtime.InteropServices;
+public static class TaskbarHelper {
+    [StructLayout(LayoutKind.Sequential)]
+    private struct APPBARDATA {
+        public int cbSize; public IntPtr hWnd; public uint uCallbackMessage; public uint uEdge;
+        public int left, top, right, bottom; public IntPtr lParam;
+    }
+    [DllImport("shell32.dll")] private static extern uint SHAppBarMessage(uint dwMessage, ref APPBARDATA pData);
+    public static void SetAutoHide(bool enable) {
+        APPBARDATA d = new APPBARDATA();
+        d.cbSize = Marshal.SizeOf(typeof(APPBARDATA));
+        d.lParam = (IntPtr)(enable ? 1 : 0); // ABS_AUTOHIDE = 1
+        SHAppBarMessage(0x0000000A, ref d);  // ABM_SETSTATE
+    }
+}
+"@
+    if (-not ([System.Management.Automation.PSTypeName]'TaskbarHelper').Type) {
+      Add-Type -TypeDefinition $abmCode
+    }
+    [TaskbarHelper]::SetAutoHide($true)
+  } catch {
+    Write-Warning "自动隐藏任务栏设置失败，可在 Windows 设置 -> 个性化 -> 任务栏 中手动开启。"
   }
 }
 

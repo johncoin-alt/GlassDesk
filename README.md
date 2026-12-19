@@ -14,6 +14,7 @@
   - 调用 Windows Shell `IShellItemImageFactory` 提取原生 256×256 高清 PNG，彻底解决高分屏图标发糊；
   - 自动检测并裁掉独立游戏/老软件外圈的 48px 透明黑框/白边，高清等比放大填满画布；
   - 自动把「计算机」替换为原生 Windows 11「此电脑」图标，把 Chrome 裁成平滑纯圆图标。
+- **底部任务栏自动隐藏**：自动开启 Windows 原生任务栏自动隐藏（图标居中），让底部悬浮水晶玻璃 Dock 完整呈现、不被原生任务栏遮挡，且鼠标移到底边仍可随时呼出原生任务栏（可通过 `-NoAutoHideTaskbar` 跳过，并在一键还原时自动恢复原状）。
 - **后台内存深度瘦身**：自动关闭 BitDock 未使用的桌面小组件、预加载启动台、搜索与日历后台进程，将整体内存占用压低约 **45%～50%**（从 ~500 MB 降至 ~280 MB）。
 - **稳妥的开机自启与拖拽修复**：通过 Windows 启动文件夹 (`shell:startup`) 配置带正确工作目录的开机自启，并以普通用户权限通过 `explorer.exe` 启动，避免 UIPI 权限隔离导致的拖拽失效。
 - **可选 macOS 丝滑窗口动画**：一键调用官方 `winget` 安装高口碑开源工具 **Windhawk**，并自动为 `MacOS Minimize Animation`（11 万+ 用户）写入最优 **Direct2D `modern` 引擎 + 双屏支持 + 向底部 Dock 流动** 参数（后台仅占 ~12–25 MB 内存）。
@@ -47,8 +48,8 @@
 # 1. 先试运行预览，查看归类计划（不移动任何文件）
 .\scripts\Optimize-Desktop.ps1 -DryRun
 
-# 2. 执行一键整理与水晶玻璃 Dock 配置
-#    可通过 -KeepOnDesktop 指定保留在桌面/副屏上的快捷方式
+# 2. 执行一键整理与水晶玻璃 Dock 配置（默认自动隐藏原生底部任务栏）
+#    可通过 -KeepOnDesktop 指定保留在桌面/副屏上的快捷方式，或加 -NoAutoHideTaskbar 保留常驻任务栏
 .\scripts\Optimize-Desktop.ps1 -KeepOnDesktop @("Google Chrome.lnk") -HideSystemIcons
 
 # 3. （可选）安装 Windhawk 并配置 macOS 丝滑窗口动画

@@ -32,6 +32,41 @@ if (Test-Path -LiteralPath $manifestPath) {
     }
   }
   Write-Host "[1/3] 已从归档恢复 $restored 个文件/文件夹到原桌面。" -ForegroundColor Green
+
+  # Restore original Windows taskbar auto-hide state if it was originally OFF
+  if ($null -ne $manifest.OrigTaskbarAutoHide -and (-not $manifest.OrigTaskbarAutoHide)) {
+    try {
+      $srKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3"
+      $srVal = (Get-ItemProperty -Path $srKey -Name "Settings" -ErrorAction SilentlyContinue).Settings
+      if ($srVal -and $srVal.Length -gt 8) {
+        $srVal[8] = 0x02
+        Set-ItemProperty -Path $srKey -Name "Settings" -Value $srVal -Type Binary
+      }
+      $abmCode = @"
+using System;
+using System.Runtime.InteropServices;
+public static class TaskbarRestoreHelper {
+    [StructLayout(LayoutKind.Sequential)]
+    private struct APPBARDATA {
+        public int cbSize; public IntPtr hWnd; public uint uCallbackMessage; public uint uEdge;
+        public int left, top, right, bottom; public IntPtr lParam;
+    }
+    [DllImport("shell32.dll")] private static extern uint SHAppBarMessage(uint dwMessage, ref APPBARDATA pData);
+    public static void SetAutoHide(bool enable) {
+        APPBARDATA d = new APPBARDATA();
+        d.cbSize = Marshal.SizeOf(typeof(APPBARDATA));
+        d.lParam = (IntPtr)(enable ? 1 : 0);
+        SHAppBarMessage(0x0000000A, ref d);
+    }
+}
+"@
+      if (-not ([System.Management.Automation.PSTypeName]'TaskbarRestoreHelper').Type) {
+        Add-Type -TypeDefinition $abmCode
+      }
+      [TaskbarRestoreHelper]::SetAutoHide($false)
+      Write-Host "      已恢复 Windows 底部任务栏常驻显示。" -ForegroundColor Green
+    } catch {}
+  }
 } else {
   Write-Warning "未找到回滚清单: $manifestPath（如果你指定了自定义归档目录，请传 -ArchiveRoot 参数）。"
 }
