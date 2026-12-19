@@ -1,11 +1,11 @@
 @echo off
 chcp 65001 >nul
-title WinGlass-Desktop - Windows 极简水晶玻璃桌面一键美化工具
+title GlassDesk - 一键打造 Windows 通透水晶玻璃极简桌面
 
 :MENU
 cls
 echo ============================================================
-echo        WinGlass-Desktop  Windows 极简桌面一键优化工具
+echo        GlassDesk - Windows 通透水晶玻璃桌面一键美化
 echo ============================================================
 echo.
 echo   [1] 一键整理桌面 + 配置烟熏水晶玻璃 Dock + 256px 高清图标

@@ -1,6 +1,6 @@
-# WinGlass-Desktop
+# GlassDesk
 
-**Windows 10 / 11 极简烟熏水晶玻璃桌面一键美化与整理工具箱**
+**一键把凌乱 Windows 变成通透水晶玻璃极简桌面（Windows 10 / 11）**
 
 > 让凌乱的 Windows 桌面在 1 分钟内变得极简通透：所有文件零丢失自动归档、底部换上高透烟熏水晶玻璃 Dock 栏 + 256×256 高清弹出式大图标网格，并支持可选的开源 macOS 丝滑窗口动画与一键完整还原。
 
@@ -63,7 +63,7 @@
 ## 目录结构
 
 ```text
-WinGlass-Desktop/
+GlassDesk/
 ├── Start.bat                           # 双击交互式中文启动菜单
 ├── scripts/
 │   ├── Optimize-Desktop.ps1            # 核心脚本：归类、256px 高清图标、玻璃皮肤、内存瘦身、自启
