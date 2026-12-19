@@ -17,7 +17,7 @@
 
 [CmdletBinding()]
 param(
-  [string]$ArchiveRoot = $(if (Test-Path "D:\") { "D:\DesktopArchive" } else { Join-Path $env:USERPROFILE "DesktopArchive" }),
+  [string]$ArchiveRoot = "",
   [string[]]$KeepOnDesktop = @(),
   [switch]$SkipInstall,
   [switch]$HideSystemIcons,
@@ -31,8 +31,22 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $userDesktop = [Environment]::GetFolderPath('Desktop')
 $publicDesktop = [Environment]::GetFolderPath('CommonDesktopDirectory')
-$manifestPath = Join-Path $ArchiveRoot "manifest.json"
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+
+# Auto-select writable ArchiveRoot (prefer D:\DesktopArchive only if D:\ is actually writable)
+if ([string]::IsNullOrWhiteSpace($ArchiveRoot)) {
+  $dWritable = $false
+  if (Test-Path "D:\") {
+    try {
+      $probe = "D:\.__glassdesk_write_test"
+      New-Item -ItemType Directory -Path $probe -ErrorAction Stop | Out-Null
+      Remove-Item -LiteralPath $probe -Force -ErrorAction SilentlyContinue
+      $dWritable = $true
+    } catch { $dWritable = $false }
+  }
+  $ArchiveRoot = if ($dWritable) { "D:\DesktopArchive" } else { Join-Path $env:USERPROFILE "DesktopArchive" }
+}
+$manifestPath = Join-Path $ArchiveRoot "manifest.json"
 
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host "   WinGlass-Desktop - Windows 极简水晶玻璃桌面优化脚本" -ForegroundColor Cyan
@@ -126,53 +140,72 @@ foreach ($c in $categories) {
 }
 
 $movedRecords = @()
-foreach ($p in $plan) {
-  if (-not (Test-Path -LiteralPath $p.Source)) { continue }
-  if (Test-Path -LiteralPath $p.Destination) { continue }
-  if ($p.Action -eq 'Move') {
-    Move-Item -LiteralPath $p.Source -Destination $p.Destination
-    $movedRecords += [PSCustomObject]@{ Source = $p.Source; Destination = $p.Destination; Action = 'Move' }
-  } else {
-    Copy-Item -LiteralPath $p.Source -Destination $p.Destination
-    $movedRecords += [PSCustomObject]@{ Source = $p.Source; Destination = $p.Destination; Action = 'Copy' }
-  }
-}
-
-# Record original taskbar auto-hide byte for 1-click rollback
-$origTaskbarAutoHide = $false
 try {
-  $srOrig = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3" -Name "Settings" -ErrorAction SilentlyContinue).Settings
-  if ($srOrig -and $srOrig.Length -gt 8 -and $srOrig[8] -eq 0x03) { $origTaskbarAutoHide = $true }
-} catch {}
+  foreach ($p in $plan) {
+    if (-not (Test-Path -LiteralPath $p.Source)) { continue }
+    if (Test-Path -LiteralPath $p.Destination) { continue }
+    try {
+      if ($p.Action -eq 'Move') {
+        Move-Item -LiteralPath $p.Source -Destination $p.Destination -ErrorAction Stop
+        $movedRecords += [PSCustomObject]@{ Source = $p.Source; Destination = $p.Destination; Action = 'Move' }
+      } else {
+        Copy-Item -LiteralPath $p.Source -Destination $p.Destination -ErrorAction Stop
+        $movedRecords += [PSCustomObject]@{ Source = $p.Source; Destination = $p.Destination; Action = 'Copy' }
+      }
+    } catch {
+      Write-Warning "跳过被占用或无权限的项目: $($p.Name) ($($_.Exception.Message))"
+    }
+  }
+} finally {
+  # ALWAYS write manifest.json even if a file failed to move, so Restore-Desktop.ps1 can roll back 100%
+  $origTaskbarAutoHide = $false
+  try {
+    $srOrig = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3" -Name "Settings" -ErrorAction SilentlyContinue).Settings
+    if ($srOrig -and $srOrig.Length -gt 8 -and $srOrig[8] -eq 0x03) { $origTaskbarAutoHide = $true }
+  } catch {}
 
-$manifestObj = [PSCustomObject]@{
-  CreatedAt           = (Get-Date).ToString("o")
-  ArchiveRoot         = $ArchiveRoot
-  UserDesktop         = $userDesktop
-  OrigTaskbarAutoHide = $origTaskbarAutoHide
-  Items               = $movedRecords
+  $manifestObj = [PSCustomObject]@{
+    CreatedAt           = (Get-Date).ToString("o")
+    ArchiveRoot         = $ArchiveRoot
+    UserDesktop         = $userDesktop
+    OrigTaskbarAutoHide = $origTaskbarAutoHide
+    Items               = $movedRecords
+  }
+  $manifestJson = $manifestObj | ConvertTo-Json -Depth 4
+  [System.IO.File]::WriteAllText($manifestPath, $manifestJson, $utf8NoBom)
+  Write-Host "已归档 $($movedRecords.Count) 项，回滚清单已保存至: $manifestPath"
 }
-$manifestJson = $manifestObj | ConvertTo-Json -Depth 4
-[System.IO.File]::WriteAllText($manifestPath, $manifestJson, $utf8NoBom)
-Write-Host "已归档 $($movedRecords.Count) 项，回滚清单已保存至: $manifestPath"
 
 # ---------------------------------------------------------------------------
 # 2. Ensure BitDock is installed (official Microsoft Store via winget)
 # ---------------------------------------------------------------------------
-$bitDockExe = "C:\Program Files (x86)\BitDock\BitDock.exe"
-if (-not (Test-Path -LiteralPath $bitDockExe)) {
+# Locate BitDock.exe across common install paths
+$bitDockCandidates = @(
+  "C:\Program Files (x86)\BitDock\BitDock.exe",
+  "C:\Program Files\BitDock\BitDock.exe"
+)
+$bitDockExe = $bitDockCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if (-not $bitDockExe) {
   if ($SkipInstall) {
     Write-Warning "未找到 BitDock 且已指定 -SkipInstall，脚本结束。"
     exit 0
   }
   Write-Host "`n[2/5] 正在通过微软商店 (winget) 安装官方 BitDock..." -ForegroundColor Green
   winget install --id XP9KR57RBJ3J0H --source msstore --accept-package-agreements --accept-source-agreements --silent
-  if (-not (Test-Path -LiteralPath $bitDockExe)) {
+  $bitDockExe = $bitDockCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+  if (-not $bitDockExe) {
     throw "BitDock 安装未完成，请手动从 Microsoft Store 安装 BitDock 后重新运行本脚本。"
   }
-  # First launch to initialize user data folder
-  Start-Process -FilePath $bitDockExe -WorkingDirectory "C:\Program Files (x86)\BitDock"
-  Start-Sleep -Seconds 5
+  # First launch and poll up to 20s until BitDock finishes creating its user data directory
+  Start-Process -FilePath $bitDockExe -WorkingDirectory (Split-Path -Parent $bitDockExe)
+  $waitUntil = (Get-Date).AddSeconds(20)
+  while ((Get-Date) -lt $waitUntil) {
+    if (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA "BitDock\config.ini")) {
+      Start-Sleep -Seconds 3
+      break
+    }
+    Start-Sleep -Seconds 1
+  }
 } else {
   Write-Host "`n[2/5] 检测到已安装 BitDock: $bitDockExe" -ForegroundColor Green
 }
@@ -181,7 +214,7 @@ if (-not (Test-Path -LiteralPath $bitDockExe)) {
 Get-Process -Name "BitDock","BitDesk","BitLaunchPad","BitCenter","WindowTool","PluginTask","BitSetting" -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Milliseconds 700
 
-# Resolve BitDock user data path
+# Resolve BitDock user data path and ensure ALL required subdirectories exist!
 $localCfgIni = Join-Path $env:LOCALAPPDATA "BitDock\config.ini"
 $bitDockRoot = Join-Path ([Environment]::GetFolderPath('MyDocuments')) "BitSoft Files\BitDock"
 if (Test-Path -LiteralPath $localCfgIni) {
@@ -193,7 +226,7 @@ if (Test-Path -LiteralPath $localCfgIni) {
 $bitDockData = Join-Path $bitDockRoot "Data"
 $iconDir = Join-Path $bitDockRoot "icon"
 $skinRoot = Join-Path $bitDockRoot "Skin"
-New-Item -ItemType Directory -Path $iconDir -Force | Out-Null
+New-Item -ItemType Directory -Path $bitDockData, $iconDir, $skinRoot -Force | Out-Null
 
 # Backup original configs once
 if ((Test-Path "$bitDockData\BitDock.xml") -and -not (Test-Path "$bitDockData\BitDock.orig.xml")) {

@@ -10,28 +10,47 @@
 
 [CmdletBinding()]
 param(
-  [string]$ArchiveRoot = $(if (Test-Path "D:\DesktopArchive") { "D:\DesktopArchive" } else { Join-Path $env:USERPROFILE "DesktopArchive" }),
+  [string]$ArchiveRoot = "",
   [switch]$RemoveAutoStart
 )
 
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'
+$userDesktop = [Environment]::GetFolderPath('Desktop')
+$publicDesktop = [Environment]::GetFolderPath('CommonDesktopDirectory')
 
 Write-Host "============================================================" -ForegroundColor Yellow
-Write-Host "   WinGlass-Desktop - 一键还原桌面与配置" -ForegroundColor Yellow
+Write-Host "   GlassDesk - 一键还原桌面与配置" -ForegroundColor Yellow
 Write-Host "============================================================" -ForegroundColor Yellow
 
-# 1. Restore moved files from manifest.json
-$manifestPath = Join-Path $ArchiveRoot "manifest.json"
-if (Test-Path -LiteralPath $manifestPath) {
+# Auto-discover archive root if not specified (check D:\DesktopArchive, %USERPROFILE%\DesktopArchive, D:\桌面归档)
+if ([string]::IsNullOrWhiteSpace($ArchiveRoot)) {
+  $candidates = @(
+    "D:\DesktopArchive",
+    (Join-Path $env:USERPROFILE "DesktopArchive"),
+    "D:\桌面归档"
+  )
+  $ArchiveRoot = $candidates | Where-Object { Test-Path -LiteralPath (Join-Path $_ "manifest.json") } | Select-Object -First 1
+  if (-not $ArchiveRoot) {
+    $ArchiveRoot = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+  }
+}
+
+# 1. Restore moved files from manifest.json (with fallback scan of the 5 archive folders if manifest is missing!)
+$restored = 0
+$manifestPath = if ($ArchiveRoot) { Join-Path $ArchiveRoot "manifest.json" } else { "" }
+if ($manifestPath -and (Test-Path -LiteralPath $manifestPath)) {
   $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
-  $restored = 0
-  foreach ($item in $manifest.Items) {
+  foreach ($item in @($manifest.Items)) {
     if ($item.Action -eq 'Move' -and (Test-Path -LiteralPath $item.Destination) -and -not (Test-Path -LiteralPath $item.Source)) {
-      Move-Item -LiteralPath $item.Destination -Destination $item.Source
-      $restored++
+      try {
+        Move-Item -LiteralPath $item.Destination -Destination $item.Source -ErrorAction Stop
+        $restored++
+      } catch {
+        Write-Warning "恢复失败（可能正被占用）: $($item.Destination)"
+      }
     }
   }
-  Write-Host "[1/3] 已从归档恢复 $restored 个文件/文件夹到原桌面。" -ForegroundColor Green
+  Write-Host "[1/3] 已根据回滚清单恢复 $restored 个文件/文件夹到原桌面。" -ForegroundColor Green
 
   # Restore original Windows taskbar auto-hide state if it was originally OFF
   if ($null -ne $manifest.OrigTaskbarAutoHide -and (-not $manifest.OrigTaskbarAutoHide)) {
@@ -69,15 +88,42 @@ public static class TaskbarRestoreHelper {
       Write-Host "      已恢复 Windows 底部任务栏常驻显示与消息闪烁。" -ForegroundColor Green
     } catch {}
   }
+} elseif ($ArchiveRoot -and (Test-Path -LiteralPath $ArchiveRoot)) {
+  Write-Warning "未找到 manifest.json，启用兜底模式：扫描 $ArchiveRoot 下的 5 个分类目录并搬回桌面..."
+  $cats = @('1_AI与开发','2_学习与文档','3_创作与日常工具','4_游戏与娱乐','5_待整理归档')
+  foreach ($c in $cats) {
+    $dir = Join-Path $ArchiveRoot $c
+    if (-not (Test-Path -LiteralPath $dir)) { continue }
+    foreach ($it in (Get-ChildItem -LiteralPath $dir -ErrorAction SilentlyContinue)) {
+      # Skip duplicates that already exist on Public Desktop
+      if (Test-Path -LiteralPath (Join-Path $publicDesktop $it.Name)) { continue }
+      $dst = Join-Path $userDesktop $it.Name
+      if (-not (Test-Path -LiteralPath $dst)) {
+        try {
+          Move-Item -LiteralPath $it.FullName -Destination $dst -ErrorAction Stop
+          $restored++
+        } catch {
+          Write-Warning "跳过被占用项目: $($it.Name)"
+        }
+      }
+    }
+  }
+  Write-Host "[1/3] 兜底模式已恢复 $restored 个文件/文件夹到原桌面。" -ForegroundColor Green
 } else {
-  Write-Warning "未找到回滚清单: $manifestPath（如果你指定了自定义归档目录，请传 -ArchiveRoot 参数）。"
+  Write-Warning "未找到归档目录（请检查 D:\DesktopArchive 或 %USERPROFILE%\DesktopArchive）。"
 }
 
 # 2. Restore original BitDock configs if backups exist
 Get-Process -Name "BitDock","BitDesk","BitLaunchPad","BitCenter","WindowTool","PluginTask","BitSetting" -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Milliseconds 500
 
-$bitDockData = Join-Path ([Environment]::GetFolderPath('MyDocuments')) "BitSoft Files\BitDock\Data"
+$localCfgIni = Join-Path $env:LOCALAPPDATA "BitDock\config.ini"
+$bitDockRoot = Join-Path ([Environment]::GetFolderPath('MyDocuments')) "BitSoft Files\BitDock"
+if (Test-Path -LiteralPath $localCfgIni) {
+  $line = Get-Content -LiteralPath $localCfgIni -Encoding UTF8 | Where-Object { $_ -match '^AppDataLocal=(.+)$' } | Select-Object -First 1
+  if ($line -and $line -match '^AppDataLocal=(.+)$') { $bitDockRoot = $Matches[1].Trim() -replace '/', '\' }
+}
+$bitDockData = Join-Path $bitDockRoot "Data"
 if (Test-Path "$bitDockData\BitDock.orig.xml") {
   Copy-Item "$bitDockData\BitDock.orig.xml" "$bitDockData\BitDock.xml" -Force
   Write-Host "[2/3] 已恢复 BitDock 原始图标列表 (BitDock.orig.xml)。" -ForegroundColor Green
